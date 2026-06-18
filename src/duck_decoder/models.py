@@ -35,3 +35,20 @@ class DecodeResult:
     kind: PayloadKind
     text_preview: str | None
     lsb_bits: int
+
+
+class TaskStatus(str, Enum):
+    WAITING = "waiting"
+    RUNNING = "running"
+    SUCCESS = "success"
+    PASSWORD_REQUIRED = "password_required"
+    WRONG_PASSWORD = "wrong_password"
+    FAILED = "failed"
+
+
+@dataclass
+class DecodeTask:
+    source: Path
+    status: TaskStatus = TaskStatus.WAITING
+    output: Path | None = None
+    message: str = "等待中"
