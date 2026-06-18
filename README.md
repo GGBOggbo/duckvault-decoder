@@ -33,17 +33,17 @@
 
 ## 从源码运行
 
-需要 Python 3.11：
+需要 64 位 Python 3.10 或 3.11：
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\python.exe -m duck_decoder.main
 ```
 
 ## 构建单文件 Windows EXE
 
-在 Windows 10/11 x64、Python 3.11 环境运行：
+在 Windows 10/11 x64、Python 3.10 或 3.11 环境运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build-windows.ps1

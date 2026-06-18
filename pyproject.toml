@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "duck-decoder"
 version = "0.1.0"
 description = "Offline Windows GUI decoder for SS_tools-compatible duck PNG files"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.10,<3.13"
 dependencies = [
   "numpy==1.26.4",
   "Pillow>=10.4,<12",

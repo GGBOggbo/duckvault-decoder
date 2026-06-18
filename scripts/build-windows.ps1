@@ -1,8 +1,26 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
-if (-not (Test-Path ".venv")) {
-    py -3.11 -m venv .venv
+$PythonTag = $null
+foreach ($Candidate in @("-3.11", "-3.10")) {
+    & py $Candidate -c "import sys" 2>$null
+    if ($LASTEXITCODE -eq 0) {
+        $PythonTag = $Candidate
+        break
+    }
+}
+
+if (-not $PythonTag) {
+    throw "需要安装 Python 3.10 或 3.11（64 位）"
+}
+
+if (-not (Test-Path ".venv\Scripts\python.exe")) {
+    Remove-Item -Recurse -Force .venv -ErrorAction SilentlyContinue
+    & py $PythonTag -m venv .venv
+}
+
+if (-not (Test-Path ".venv\Scripts\python.exe")) {
+    throw "Python 虚拟环境创建失败"
 }
 
 & .\.venv\Scripts\python.exe -m pip install --upgrade pip
