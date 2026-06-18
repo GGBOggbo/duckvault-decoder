@@ -3,7 +3,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 
 $PythonTag = $null
 foreach ($Candidate in @("-3.11", "-3.10")) {
-    & py $Candidate -c "import sys" 2>$null
+    & cmd.exe /d /c "py $Candidate -c ""import sys"" >nul 2>nul"
     if ($LASTEXITCODE -eq 0) {
         $PythonTag = $Candidate
         break
