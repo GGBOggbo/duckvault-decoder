@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QThread, Qt, QUrl, Signal
+from PySide6.QtCore import QThread, Qt, QUrl, Signal, Slot
 from PySide6.QtGui import QColor, QDesktopServices, QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
+    QMenu,
     QProgressBar,
     QPushButton,
     QTableWidget,
@@ -38,6 +39,7 @@ STATUS_COLORS = {
 
 class DropLabel(QLabel):
     paths_dropped = Signal(list)
+    clicked = Signal()
 
     def __init__(self):
         super().__init__("＋\n拖入鸭鸭 PNG 或整个文件夹\n也可以使用下面的按钮添加")
@@ -55,6 +57,11 @@ class DropLabel(QLabel):
             [Path(url.toLocalFile()) for url in event.mimeData().urls()]
         )
         event.acceptProposedAction()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+        super().mouseReleaseEvent(event)
 
 
 class MainWindow(QMainWindow):
@@ -74,6 +81,11 @@ class MainWindow(QMainWindow):
 
         self.drop_area = DropLabel()
         self.drop_area.paths_dropped.connect(self.add_paths)
+        self.drop_area.clicked.connect(self.show_drop_menu)
+        self.drop_menu = QMenu(self)
+        self.drop_menu.setObjectName("dropMenu")
+        self.drop_menu.addAction("选择图片", self.choose_files)
+        self.drop_menu.addAction("选择文件夹", self.choose_folder)
         self.password = QLineEdit()
         self.password.setPlaceholderText("统一密码（没有密码可留空）")
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
@@ -213,6 +225,11 @@ class MainWindow(QMainWindow):
         if name:
             self.add_paths([Path(name)])
 
+    @Slot()
+    def show_drop_menu(self) -> None:
+        position = self.drop_area.mapToGlobal(self.drop_area.rect().bottomLeft())
+        self.drop_menu.popup(position)
+
     def add_paths(self, paths) -> None:
         discovery = discover_inputs(paths)
         existing = {str(task.source).casefold() for task in self.tasks}
@@ -289,16 +306,22 @@ class MainWindow(QMainWindow):
         self.worker = DecodeWorker(tasks, password)
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
-        self.worker.task_updated.connect(lambda _index, _task: self.refresh_table())
+        self.worker.task_updated.connect(self._on_task_updated)
         self.worker.progress.connect(self._update_progress)
         self.worker.finished.connect(self.thread.quit)
         self.worker.finished.connect(self.worker.deleteLater)
         self.thread.finished.connect(self._worker_finished)
         self.thread.start()
 
+    @Slot(int, object)
+    def _on_task_updated(self, _index: int, _task: DecodeTask) -> None:
+        self.refresh_table()
+
+    @Slot(int, int)
     def _update_progress(self, current: int, total: int) -> None:
         self.progress.setValue(round(current * 100 / max(1, total)))
 
+    @Slot()
     def _worker_finished(self) -> None:
         if self.thread is not None:
             self.thread.deleteLater()
