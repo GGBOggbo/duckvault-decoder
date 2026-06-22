@@ -1,4 +1,4 @@
-# 鸭鸭图批量解码器
+# DuckVault Decoder（鸭鸭图批量解码器）
 
 一个离线 Windows 图形工具，用来恢复 `copyangle/SS_tools` 鸭鸭 PNG 中隐藏的
 图片、视频或文本。
