@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
-    QMenu,
     QProgressBar,
     QPushButton,
     QTableWidget,
@@ -81,11 +80,7 @@ class MainWindow(QMainWindow):
 
         self.drop_area = DropLabel()
         self.drop_area.paths_dropped.connect(self.add_paths)
-        self.drop_area.clicked.connect(self.show_drop_menu)
-        self.drop_menu = QMenu(self)
-        self.drop_menu.setObjectName("dropMenu")
-        self.drop_menu.addAction("选择图片", self.choose_files)
-        self.drop_menu.addAction("选择文件夹", self.choose_folder)
+        self.drop_area.clicked.connect(self.open_image_picker)
         self.password = QLineEdit()
         self.password.setPlaceholderText("统一密码（没有密码可留空）")
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
@@ -226,9 +221,8 @@ class MainWindow(QMainWindow):
             self.add_paths([Path(name)])
 
     @Slot()
-    def show_drop_menu(self) -> None:
-        position = self.drop_area.mapToGlobal(self.drop_area.rect().bottomLeft())
-        self.drop_menu.popup(position)
+    def open_image_picker(self) -> None:
+        self.choose_files()
 
     def add_paths(self, paths) -> None:
         discovery = discover_inputs(paths)

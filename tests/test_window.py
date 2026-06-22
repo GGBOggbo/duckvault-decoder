@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt, qInstallMessageHandler
-from PySide6.QtWidgets import QLineEdit, QMenu
+from PySide6.QtWidgets import QLineEdit
 
 from duck_decoder.models import DecodeTask, TaskStatus
 from duck_decoder.window import MainWindow
@@ -75,13 +75,12 @@ def test_background_decode_keeps_window_visible_without_cross_thread_warnings(
         qInstallMessageHandler(previous)
 
 
-def test_clicking_drop_area_opens_image_and_folder_actions(qtbot):
+def test_clicking_drop_area_opens_image_picker_directly(qtbot, monkeypatch):
     window = MainWindow()
     qtbot.addWidget(window)
     window.show()
+    calls = []
+    monkeypatch.setattr(window, "choose_files", lambda: calls.append("images"))
     qtbot.mouseClick(window.drop_area, Qt.MouseButton.LeftButton)
-    menu = window.findChild(QMenu, "dropMenu")
-    assert menu is not None
-    assert menu.isVisible()
-    assert [action.text() for action in menu.actions()] == ["选择图片", "选择文件夹"]
-    menu.close()
+    assert calls == ["images"]
+    assert not hasattr(window, "drop_menu")
